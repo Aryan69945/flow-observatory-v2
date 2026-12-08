@@ -1,0 +1,12 @@
+Actual,BENIGN,DoS GoldenEye,DoS Hulk,DoS Slowhttptest,DoS slowloris,FTP-Patator,Heartbleed,SSH-Patator,Bot,DDoS,PortScan
+BENIGN,412094,327,1578,42,91,1,3,134,0,0,0
+DoS GoldenEye,0,0,0,0,0,0,0,0,0,0,0
+DoS Hulk,0,0,0,0,0,0,0,0,0,0,0
+DoS Slowhttptest,0,0,0,0,0,0,0,0,0,0,0
+DoS slowloris,0,0,0,0,0,0,0,0,0,0,0
+FTP-Patator,0,0,0,0,0,0,0,0,0,0,0
+Heartbleed,0,0,0,0,0,0,0,0,0,0,0
+SSH-Patator,0,0,0,0,0,0,0,0,0,0,0
+Bot,1966,0,0,0,0,0,0,0,0,0,0
+DDoS,43698,193,84100,36,0,0,0,0,0,0,0
+PortScan,158226,1,357,1,8,95,0,242,0,0,0

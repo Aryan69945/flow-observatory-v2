@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "files": {
+    "detector.pkl": "9d785ffc5cb26d929e71c90f939d46e1fcfdb2eba19268c16a46b87dc3cdac23",
+    "Logistic regression.pkl": "9785ff5ec368a1e867268e078273a950bcb8e0aece7122212098a7fd0ffc80ad",
+    "LSTM.pt": "4725baa34f557b639b9955b880cdb231bf03876a3b62fdcf1903432be9022029",
+    "Random forest.pkl": "3a0dfe31725e346c7c69d2599d89722cb0f055f713431183e8faf3054602a4f4",
+    "report.json": "fce447b81b1abc08f1df791e58d44840234ec96f35729232de090c59a86f5331",
+    "scaler.pkl": "56755f0fadda5c2fe440d3cca7fb149967f80950f992ba3ebe8e5d44b7e68a3d",
+    "XGBoost.pkl": "15c3122d5f8507ec6942c6e893649c7f35a8be1b37103e87516868e231dc7f02"
+  },
+  "detector_inputs": [
+    "Flow Duration",
+    "Total Fwd Packets",
+    "Total Backward Packets",
+    "Total Length of Fwd Packets",
+    "Total Length of Bwd Packets",
+    "SYN Flag Count",
+    "ACK Flag Count",
+    "Destination Port",
+    "Protocol"
+  ],
+  "forecast_signals": [
+    "Flows",
+    "Forward packets",
+    "Return packets",
+    "Forward bytes",
+    "Return bytes",
+    "SYN flags",
+    "ACK flags",
+    "Mean duration"
+  ],
+  "history_minutes": 10,
+  "horizon_minutes": 5,
+  "forecast_threshold": 0.1
+}

@@ -1,0 +1,63 @@
+FLOW OBSERVATORY | LIVE BANK SCENARIOS
+Windows PowerShell
+
+START THE PROJECT
+If the dashboard is already running, skip to the second terminal.
+In the first PowerShell window, run:
+
+Set-Location 'C:\projects\cyber security mini project'
+.\Run-Banking.cmd
+
+Open http://127.0.0.1:5173/ and select Banking API > Live bank.
+Keep that view open so you can watch the graph and the incoming requests.
+
+RUN A SCENARIO
+In a second PowerShell window, run this once:
+
+Set-Location 'C:\projects\cyber security mini project'
+
+Then copy one scenario command at a time. For a quick presentation, start
+with normal, then run failed-login. Watch Recent bank API requests for the
+change from successful reads (200) to rejected sign-ins (401).
+
+Normal browsing
+.\bank-traffic.cmd normal
+Signs in to the demo account and makes six ordinary account and ledger reads.
+
+Busy but legitimate browsing
+.\bank-traffic.cmd busy-normal
+Makes 48 signed-in account and ledger reads. Compare the request volume
+and HTTP 200 responses with the normal scenario.
+
+Failed sign-ins
+.\bank-traffic.cmd failed-login
+Sends eight sign-ins using a fixed invalid demo credential. Look for HTTP
+401 and a rise in the one-minute repeated rejection estimate.
+
+Quota exceeded
+.\bank-traffic.cmd capacity
+Makes 12 statement previews. With a fresh quota, the first three succeed
+and the next nine receive HTTP 429. These rejections count toward the
+one-minute estimate.
+
+Access denied
+.\bank-traffic.cmd account-denied
+The signed-in demo holder makes six reads of another demo account. Look
+for HTTP 403. These events feed the account model and can move the graph.
+
+Input validation
+.\bank-traffic.cmd web
+Sends nine reference checks using valid and invalid formats. Look for a
+mix of HTTP 200 and 422. Repeated validation failures can move the graph.
+
+READ THE DISPLAY
+The graph shows the strongest available risk signal on a 0 to 1 scale.
+The percentage below it estimates the chance of at least three failed
+sign-ins or quota rejections in the next minute if the recent rate
+continues. HTTP 403 and 422 can affect the graph independently of that
+percentage. A dash means no current estimate is available.
+
+When comparing the percentages from separate runs, allow the previous
+60-second HTTP window to clear. In PowerShell you can run:
+
+Start-Sleep -Seconds 65

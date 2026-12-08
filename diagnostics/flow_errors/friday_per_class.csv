@@ -1,0 +1,12 @@
+category,precision,recall,F1,support,predicted,called_BENIGN
+BENIGN,0.6690011428868282,0.9947473869698505,0.7999852463567236,414270,615984,
+DoS GoldenEye,0.0,,0.0,0,521,0.0
+DoS Hulk,0.0,,0.0,0,86035,0.0
+DoS Slowhttptest,0.0,,0.0,0,79,0.0
+DoS slowloris,0.0,,0.0,0,99,0.0
+FTP-Patator,0.0,,0.0,0,96,0.0
+Heartbleed,0.0,,0.0,0,3,0.0
+SSH-Patator,0.0,,0.0,0,376,0.0
+Bot,,0.0,0.0,1966,0,1966.0
+DDoS,,0.0,0.0,128027,0,43698.0
+PortScan,,0.0,0.0,158930,0,158226.0

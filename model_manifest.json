@@ -1,0 +1,30 @@
+[
+  {
+    "Hash": "9D785FFC5CB26D929E71C90F939D46E1FCFDB2EBA19268C16A46B87DC3CDAC23",
+    "Path": "C:\\projects\\cyber security mini project\\data\\models\\detector.pkl"
+  },
+  {
+    "Hash": "9785FF5EC368A1E867268E078273A950BCB8E0AECE7122212098A7FD0FFC80AD",
+    "Path": "C:\\projects\\cyber security mini project\\data\\models\\Logistic regression.pkl"
+  },
+  {
+    "Hash": "4725BAA34F557B639B9955B880CDB231BF03876A3B62FDCF1903432BE9022029",
+    "Path": "C:\\projects\\cyber security mini project\\data\\models\\LSTM.pt"
+  },
+  {
+    "Hash": "3A0DFE31725E346C7C69D2599D89722CB0F055F713431183E8FAF3054602A4F4",
+    "Path": "C:\\projects\\cyber security mini project\\data\\models\\Random forest.pkl"
+  },
+  {
+    "Hash": "FCE447B81B1ABC08F1DF791E58D44840234EC96F35729232DE090C59A86F5331",
+    "Path": "C:\\projects\\cyber security mini project\\data\\models\\report.json"
+  },
+  {
+    "Hash": "56755F0FADDA5C2FE440D3CCA7FB149967F80950F992BA3EBE8E5D44B7E68A3D",
+    "Path": "C:\\projects\\cyber security mini project\\data\\models\\scaler.pkl"
+  },
+  {
+    "Hash": "15C3122D5F8507EC6942C6E893649C7F35A8BE1B37103E87516868E231DC7F02",
+    "Path": "C:\\projects\\cyber security mini project\\data\\models\\XGBoost.pkl"
+  }
+]

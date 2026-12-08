@@ -1,0 +1,47 @@
+[
+  {
+    "pattern": "cluster",
+    "workers": 4,
+    "inter_request_pause_s": 0,
+    "actions": 96,
+    "processed_actions": 96,
+    "drain_delay_s": 0.3129999999946449,
+    "p95_rest_ms": 48.783150006784126,
+    "eligible_next_requests": 78,
+    "issued_in_time": 0,
+    "flagged_accounts": 3,
+    "warned_first_onsets": 0,
+    "false_alarms": 0,
+    "true_alerts": 0
+  },
+  {
+    "pattern": "single",
+    "workers": 3,
+    "inter_request_pause_s": 0.3,
+    "actions": 96,
+    "processed_actions": 96,
+    "drain_delay_s": 0.04700000000593718,
+    "p95_rest_ms": 27.559650003240677,
+    "eligible_next_requests": 78,
+    "issued_in_time": 78,
+    "flagged_accounts": 3,
+    "warned_first_onsets": 0,
+    "false_alarms": 4,
+    "true_alerts": 0
+  },
+  {
+    "pattern": "intermittent",
+    "workers": 3,
+    "inter_request_pause_s": 0.3,
+    "actions": 96,
+    "processed_actions": 96,
+    "drain_delay_s": 0.04700000000593718,
+    "p95_rest_ms": 17.741949999617646,
+    "eligible_next_requests": 78,
+    "issued_in_time": 78,
+    "flagged_accounts": 3,
+    "warned_first_onsets": 0,
+    "false_alarms": 9,
+    "true_alerts": 0
+  }
+]

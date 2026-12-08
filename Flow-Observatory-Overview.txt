@@ -1,0 +1,94 @@
+FLOW OBSERVATORY
+AI-Based Network Attack Forecasting from Network Traffic Data
+Project overview and demonstration guide
+
+WHAT THE PROJECT DOES
+
+Flow Observatory helps a user investigate unusual activity in two places:
+a recorded network traffic file and a running demo banking website. With a
+file, you can replay traffic minute by minute. With the bank, you can make
+a real request and watch the dashboard update as the response arrives.
+
+WHAT WAS BUILT
+
+1. A workspace for traffic files
+   The Upload dataset and Datasets pages accept CSV and Parquet files.
+   You inspect the columns, map them to the expected measurements, and run
+   the compatible analyses. A file can be analysed without an attack label.
+   The saved Random Forest classifies a completed flow from measurements
+   such as packet counts, bytes and duration. Live simulation replays the
+   saved analysis in time order, with play, pause and reset controls.
+   Where the data supports forecasting, ten consecutive completed minutes
+   supply the history for a risk score for the fifth minute ahead.
+
+2. A separate working demo bank
+   Juniper Bank is a local FastAPI application with a SQLite database
+   accessed through SQLAlchemy. Account holders sign in, check balances,
+   transfer demo funds and view their ledger. An administrator manages
+   accounts. Passwords are stored as salted hashes. The bank issues a JWT
+   after a successful sign-in and checks account permissions on requests.
+
+3. A live monitor for the bank
+   The bank records the method, route, response status and selected request
+   details while excluding passwords and tokens from the monitoring log.
+   A separate service reads the events and streams updates over a WebSocket
+   to the React dashboard. The Banking API page shows one website risk
+   graph, a one-minute estimate and the latest 20 API requests. Each row
+   shows the time, request, account or anonymous actor, and HTTP status.
+
+HOW TO READ THE BANKING DASHBOARD
+
+The graph shows the strongest available signal on a scale from 0 to 1:
+   - Recent failed sign-ins and quota rejections across the website.
+   - Repeated input validation failures.
+   - A signed-in account's next-request risk, based on recent activity.
+     The banking model uses structured request features and a small
+     pretrained text encoder on a redacted description of the request.
+   - A one-minute network forecast. When loopback capture is available,
+     the monitor measures completed TCP flows on the bank port. After ten
+     complete minutes, a small LSTM can contribute a network risk score.
+
+The percentage below the graph answers a narrower question: if the rate
+observed over the last minute continues, how likely are at least three
+more failed sign-ins or quota rejections in the next minute?
+
+For example, the failed-login demo sends eight requests with invalid
+credentials. The bank returns HTTP 401 for each. With eight such events
+and no quota rejections in the window, the statistical estimate is 98.6%.
+That number comes from the response count and a Poisson rate assumption.
+It measures the chance of repeated rejections under that assumption. The
+same result could follow from genuine customers mistyping passwords.
+
+WHAT WAS EVALUATED
+
+The network experiments used CICIDS2017 in chronological order: Monday
+through Wednesday for training, Thursday for validation and Friday for
+evaluation. The project compared logistic regression, Random Forest,
+XGBoost and LSTM forecasts, and checked performance against simple
+baselines. The banking account model was evaluated separately using
+simulated banking activity.
+
+On the Friday benchmark, the small network LSTM used by the bank monitor
+scored 0.392 F1 at five minutes ahead, compared with 0.411 for logistic
+regression. It warned ahead of 3 of 9 eligible attack onsets. These results
+show the difficulty of forecasting a new attack. A correct classification
+of an already completed flow answers a different question. The project
+demonstrates monitoring and forecasting; reliable early warning on real
+banking attacks remains unverified.
+
+HOW TO DEMONSTRATE IT
+
+1. From the project folder on the configured laptop, run .\Run-Banking.cmd.
+2. Open http://127.0.0.1:5173/ and select Banking API. The demo bank is
+   available separately at http://127.0.0.1:8011/.
+3. In a second PowerShell window in the project folder, run:
+       .\bank-traffic.cmd normal
+   Watch the successful account reads appear in the request table.
+4. Run:
+       .\bank-traffic.cmd failed-login
+   Watch for HTTP 401 responses, the strongest signal named above the
+   graph, and the updated one-minute rejection estimate below it.
+
+Banking-Scenario-Commands.txt contains all six local scenarios.
+For implementation and evaluation details, see BANKING_DEMO.md,
+METHODOLOGY.md and MODEL_VALIDATION.md. For installation, see SETUP.md.
