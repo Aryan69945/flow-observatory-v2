@@ -168,6 +168,17 @@ def check_reference(data: TransferReference):
     return {"valid": True}
 
 
+@app.get("/health", include_in_schema=False)
+def health():
+    return {"service": "juniper-bank"}
+
+
+@app.post("/v1/demo/signup-preview")
+def signup_preview(data: Credentials):
+    """Validate a demo registration form without creating an account."""
+    return {"valid": True}
+
+
 @app.get("/bank-scenarios/{scenario}")
 def scenario_replay(scenario: Literal["normal", "ddos", "guessing", "web"]):
     path = Path(__file__).with_name("recordings") / (scenario + ".json")

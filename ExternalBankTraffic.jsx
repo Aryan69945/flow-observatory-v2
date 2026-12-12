@@ -4,8 +4,8 @@ const cases=[
   ['normal','6 signed-in account and ledger reads'],
   ['busy-normal','48 signed-in account and ledger reads'],
   ['account-denied','6 denied cross-account reads between local demo holders'],
-  ['failed-login','8 rejected sign-ins for one synthetic identity'],
-  ['capacity','12 statement previews against a quota of 3 per 10 seconds'],
+  ['brute-force','55 rejected sign-ins for one synthetic identity'],
+  ['ddos','55 statement previews against a quota of 3 per 10 seconds'],
   ['web','9 reference checks with valid and invalid input']
 ]
 const timeLabel=t=>new Date(t*1000).toLocaleTimeString()

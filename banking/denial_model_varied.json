@@ -1,0 +1,38 @@
+{
+  "kind": "payment-error-frequency-v2",
+  "scores": [
+    0.2878787878787879,
+    0.5217391304347826,
+    0.7727272727272727
+  ],
+  "report": {
+    "train_holders": 64,
+    "validation_holders": 32,
+    "train_events": 766,
+    "validation_events": 374,
+    "train_points": 396,
+    "validation_points": 196,
+    "train_positive": 113,
+    "validation_positive": 70,
+    "fitting_holders_by_group": [
+      64,
+      21,
+      20
+    ],
+    "varied": {
+      "roc_auc": 0.6734693877551021,
+      "average_precision": 0.5479529730334007,
+      "brier": 0.19419784948042135
+    },
+    "previous": {
+      "roc_auc": 0.5496598639455782,
+      "average_precision": 0.3565889541382782,
+      "brier": 0.5603210421243704
+    },
+    "constant": {
+      "roc_auc": 0.5,
+      "average_precision": 0.35714285714285715,
+      "brier": 0.2347455434576647
+    }
+  }
+}

@@ -8,9 +8,13 @@ from collections import defaultdict, deque
 from contextlib import asynccontextmanager, closing
 
 import numpy as np
+import httpx
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 
 from banking.outcomes import OutcomeWindow
+from banking.activity import ActivityWindow
+from banking.request_pressure import PressureForecast
+from banking.denial_features import DenialForecast
 from banking.network_capture import NetworkFeed
 from banking.model import HOME, NAMES, Runtime, window
 
@@ -21,6 +25,11 @@ class Monitor:
         self.network = NetworkFeed()
         self.cursor = 0
         self.outcomes = OutcomeWindow()
+        self.pressure = PressureForecast()
+        self.activity = ActivityWindow()
+        self.activity_sample = None
+        self.bank_seen = None
+        self.denial = DenialForecast()
         self.outcome_summary = None
         self.rows = defaultdict(lambda: deque(maxlen=32))
         self.histories = defaultdict(lambda: deque(maxlen=32))
@@ -79,6 +88,11 @@ class Monitor:
             self.rows[actor].appendleft(
                 dict(
                     id=eid,
+                    onset_blocked=bool(
+                        (status == 403 and doc["route"] == "/v1/accounts/{uid}")
+                        or (previous and previous.get("onset_blocked") and
+                            doc["route"] != "/v1/login" and ended - previous["ended"] <= 60)
+                    ),
                     route=doc["route"],
                     method=doc["method"],
                     ended=ended,
@@ -96,12 +110,25 @@ class Monitor:
                 )
             )
             self.outcomes.observe(ended, doc['route'], status)
+            if ended >= time.time() - 10:
+                self.activity.observe(ended, doc["route"], status)
+            if eid > self.replay_until:
+                self.pressure.observe((ended, doc["route"], status), time.time())
+            else:
+                self.pressure.window.observe(ended, doc["route"], status)
             self.cursor = eid
         self.backlog = newest - self.cursor
         self.outcome_summary = self.outcomes.snapshot(time.time()) if not self.backlog else None
+        if not self.backlog:
+            self.denial.observe(self.rows, time.time())
+            self.activity_sample = self.activity.sample(time.time())
 
     def snapshot(self):
         return dict(
+            activity=self.activity_sample if not self.error and not self.backlog and
+                     self.bank_seen is not None and time.monotonic() - self.bank_seen < 4 else None,
+            pressure=None if self.error or self.backlog else self.pressure.snapshot(time.time()),
+            denial=None if self.error or self.backlog else self.denial.snapshot(time.time()),
             network=self.network.snapshot(),
             outcomes=self.outcome_summary,
             error=self.error,
@@ -125,15 +152,29 @@ async def work(app):
         await asyncio.sleep(0.15)
 
 
+async def watch_bank(monitor):
+    async with httpx.AsyncClient(trust_env=False, timeout=1) as client:
+        while True:
+            try:
+                response = await client.get("http://127.0.0.1:8011/health")
+                response.raise_for_status()
+                monitor.bank_seen = time.monotonic() if response.json().get("service") == "juniper-bank" else None
+            except (httpx.HTTPError, ValueError, AttributeError):
+                monitor.bank_seen = None
+            await asyncio.sleep(2)
+
+
 @asynccontextmanager
 async def lifespan(app):
     app.state.monitor = Monitor()
     await app.state.monitor.network.start()
     task = asyncio.create_task(work(app))
+    health_task = asyncio.create_task(watch_bank(app.state.monitor))
     yield
     await app.state.monitor.network.stop()
     task.cancel()
-    await asyncio.gather(task, return_exceptions=True)
+    health_task.cancel()
+    await asyncio.gather(task, health_task, return_exceptions=True)
 
 
 app = FastAPI(lifespan=lifespan)

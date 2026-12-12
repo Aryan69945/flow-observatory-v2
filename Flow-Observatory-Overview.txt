@@ -13,10 +13,10 @@ WHAT WAS BUILT
 
 1. A workspace for traffic files
    The Upload dataset and Datasets pages accept CSV and Parquet files.
-   You inspect the columns, map them to the expected measurements, and run
+   Matching project columns are mapped automatically. You can then run
    the compatible analyses. A file can be analysed without an attack label.
    The saved Random Forest classifies a completed flow from measurements
-   such as packet counts, bytes and duration. Live simulation replays the
+   such as packet counts, bytes and duration. Custom Data Simulation replays the
    saved analysis in time order, with play, pause and reset controls.
    Where the data supports forecasting, ten consecutive completed minutes
    supply the history for a risk score for the fifth minute ahead.
@@ -33,31 +33,15 @@ WHAT WAS BUILT
    details while excluding passwords and tokens from the monitoring log.
    A separate service reads the events and streams updates over a WebSocket
    to the React dashboard. The Banking API page shows one website risk
-   graph, a one-minute estimate and the latest 20 API requests. Each row
-   shows the time, request, account or anonymous actor, and HTTP status.
+   graph and the latest 20 API requests. Each row
+   shows the time, request and account or anonymous actor.
 
 HOW TO READ THE BANKING DASHBOARD
 
-The graph shows the strongest available signal on a scale from 0 to 1:
-   - Recent failed sign-ins and quota rejections across the website.
-   - Repeated input validation failures.
-   - A signed-in account's next-request risk, based on recent activity.
-     The banking model uses structured request features and a small
-     pretrained text encoder on a redacted description of the request.
-   - A one-minute network forecast. When loopback capture is available,
-     the monitor measures completed TCP flows on the bank port. After ten
-     complete minutes, a small LSTM can contribute a network risk score.
-
-The percentage below the graph answers a narrower question: if the rate
-observed over the last minute continues, how likely are at least three
-more failed sign-ins or quota rejections in the next minute?
-
-For example, the failed-login demo sends eight requests with invalid
-credentials. The bank returns HTTP 401 for each. With eight such events
-and no quota rejections in the window, the statistical estimate is 98.6%.
-That number comes from the response count and a Poisson rate assumption.
-It measures the chance of repeated rejections under that assumption. The
-same result could follow from genuine customers mistyping passwords.
+The index tracks the share of recent API activity with repeated login,
+registration-form or quota rejections over ten seconds. Successful reads
+and a single isolated rejection give a baseline of 0.01. Backend network
+and bank forecasting models are documented separately in BANKING_DEMO.md.
 
 WHAT WAS EVALUATED
 
@@ -85,10 +69,9 @@ HOW TO DEMONSTRATE IT
        .\bank-traffic.cmd normal
    Watch the successful account reads appear in the request table.
 4. Run:
-       .\bank-traffic.cmd failed-login
-   Watch for HTTP 401 responses, the strongest signal named above the
-   graph, and the updated one-minute rejection estimate below it.
+       .\bank-traffic.cmd brute-force
+   Watch the repeated sign-ins in the request list and the rising activity index.
 
-Banking-Scenario-Commands.txt contains all six local scenarios.
+Banking-Scenario-Commands.txt lists the local scenarios.
 For implementation and evaluation details, see BANKING_DEMO.md,
 METHODOLOGY.md and MODEL_VALIDATION.md. For installation, see SETUP.md.

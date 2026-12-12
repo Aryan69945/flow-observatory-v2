@@ -3,26 +3,73 @@ Windows PowerShell
 
 START THE PROJECT
 If the dashboard is already running, skip to the second terminal.
-In the first PowerShell window, run:
+Replace PATH_TO_YOUR_PROJECT_FOLDER with the folder containing Run-Banking.cmd.
 
-Set-Location 'C:\projects\cyber security mini project'
+Set-Location "PATH_TO_YOUR_PROJECT_FOLDER"
 .\Run-Banking.cmd
 
-Open http://127.0.0.1:5173/ and select Banking API > Live bank.
+Open http://127.0.0.1:5173/ and select Banking API.
 Keep that view open so you can watch the graph and the incoming requests.
 
 RUN A SCENARIO
 In a second PowerShell window, run this once:
 
-Set-Location 'C:\projects\cyber security mini project'
+Set-Location "PATH_TO_YOUR_PROJECT_FOLDER"
 
 Then copy one scenario command at a time. For a quick presentation, start
-with normal, then run failed-login. Watch Recent bank API requests for the
-change from successful reads (200) to rejected sign-ins (401).
+with normal, then run brute-force. Watch Recent bank API requests for the
+change from ledger reads to sign-in requests.
+
+Prospective bank forecast (terminal output)
+.\bank-traffic.cmd early-warning
+Creates a fresh demo holder. After ordinary browsing, three self-transfer
+validations return 422, interleaved with successful reads. During the
+ten-second pause, watch the live forecast before one cross-account read returns 403.
+
+Ordinary browsing control (fresh holder, same number of requests)
+.\bank-traffic.cmd early-warning-control
+Uses successful reads throughout and checks the full forecast minute for denials.
+
+Matched recovery control (same precursor as the warning)
+.\bank-traffic.cmd early-warning-recovery
+Makes the same payment mistakes but finishes with a successful own-account read.
+This checks whether the high score also occurs when the session recovers.
+Run one command at a time. Active holders share one graph.
 
 Normal browsing
 .\bank-traffic.cmd normal
 Signs in to the demo account and makes six ordinary account and ledger reads.
+
+Read-only session with before-and-after forecast
+.\bank-traffic.cmd account-session
+Wait for a network forecast in the monitor status API. The command signs in to
+the local demo bank and makes 12 sequential balance and ledger reads on
+one persistent client. It closes the connection and prints the next fresh
+minute forecast alongside the baseline. The result depends on the last
+ten complete minutes of traffic, including other bank activity.
+
+Friday CSV timing on the live bank (10 minutes)
+.\bank-traffic.cmd friday-window
+Start after the monitor reports a network forecast. This authenticates the local demo
+holder and reads its own balance over ten real minutes. Each minute uses one
+read per 500 recorded flows, rounded, from the CSV window ending at 16:08.
+It preserves relative activity only. The monitor measures actual packet counts,
+bytes and durations on this computer. Other clients using the bank also contribute.
+
+Single-minute homepage observation
+.\bank-traffic.cmd homepage-round
+Wait for a network forecast in the monitor status API. This local read-only test
+waits for the next minute boundary, then makes 45 sequential homepage
+reads at about one per second. It prints the baseline and the first fresh
+forecast after the reads. The homepage is captured as TCP traffic; the
+request table displays only banking API calls.
+
+Three-minute browsing observation
+.\bank-traffic.cmd branch-browsing
+Wait for a network forecast in the monitor status API. This sends one
+homepage read and one valid payment-reference check about every eight
+seconds. It prints the baseline and the next three live minute forecasts.
+No transfer is made. The capture also includes other traffic to the bank.
 
 Busy but legitimate browsing
 .\bank-traffic.cmd busy-normal
@@ -30,34 +77,30 @@ Makes 48 signed-in account and ledger reads. Compare the request volume
 and HTTP 200 responses with the normal scenario.
 
 Failed sign-ins
-.\bank-traffic.cmd failed-login
-Sends eight sign-ins using a fixed invalid demo credential. Look for HTTP
-401 and a rise in the one-minute repeated rejection estimate.
+.\bank-traffic.cmd brute-force
+Sends 55 sign-ins using a fixed invalid demo credential. Watch the activity index.
 
 Quota exceeded
-.\bank-traffic.cmd capacity
-Makes 12 statement previews. With a fresh quota, the first three succeed
-and the next nine receive HTTP 429. These rejections count toward the
-one-minute estimate.
+.\bank-traffic.cmd ddos
+Makes 55 paced statement previews. Once the preview quota is used,
+requests receive HTTP 429 until a slot opens.
+
+Failed sign-up forms
+.\bank-traffic.cmd failed-signup
+Submits 55 invalid forms to the registration preview and receives HTTP 422.
 
 Access denied
 .\bank-traffic.cmd account-denied
 The signed-in demo holder makes six reads of another demo account. Look
-for HTTP 403. These events feed the account model and can move the graph.
+for HTTP 403.
 
 Input validation
 .\bank-traffic.cmd web
 Sends nine reference checks using valid and invalid formats. Look for a
-mix of HTTP 200 and 422. Repeated validation failures can move the graph.
+mix of HTTP 200 and 422.
 
 READ THE DISPLAY
-The graph shows the strongest available risk signal on a 0 to 1 scale.
-The percentage below it estimates the chance of at least three failed
-sign-ins or quota rejections in the next minute if the recent rate
-continues. HTTP 403 and 422 can affect the graph independently of that
-percentage. A dash means no current estimate is available.
-
-When comparing the percentages from separate runs, allow the previous
-60-second HTTP window to clear. In PowerShell you can run:
-
-Start-Sleep -Seconds 65
+The default Live website activity graph gives quiet and successful traffic
+a 0.01 baseline. Repeated login, form or quota rejections raise the index.
+The request table shows the time, method, route and actor. Network forecasts
+are available separately at http://127.0.0.1:8012/bank-monitor/status.

@@ -1,0 +1,38 @@
+Flow Observatory — five live bank scenarios
+
+From PowerShell in the project folder, start the app if needed:
+.\Run-Banking.cmd
+
+Open http://127.0.0.1:5173 and open Banking API to see Live website activity.
+In a second terminal in the same folder, run one command at a time.
+Allow 11 seconds after a high-risk run before starting the next demonstration.
+
+Normal browsing — low
+.\bank-traffic.cmd normal
+Six signed-in account and ledger reads.
+
+Busy browsing — low
+.\bank-traffic.cmd busy-normal
+48 sequential successful account and ledger reads.
+
+One genuine sign-in mistake — low
+.\bank-traffic.cmd sign-in-typo
+One typo on the demo holder's login, followed by the correct sign-in.
+
+DDoS-like quota pressure — high
+.\bank-traffic.cmd ddos
+55 paced local preview requests exercise the bank's small demo quota.
+Watch the activity index rise as the quota fills.
+
+Brute-force-like rejection pattern — high
+.\bank-traffic.cmd brute-force
+55 rejected sign-ins reuse one invalid fixture for one nonexistent identity.
+Watch the activity index rise during repeated rejections.
+
+Failed sign-ups — high
+.\bank-traffic.cmd failed-signup
+55 registration form previews use a missing name.
+The preview only validates the form; it creates no accounts.
+
+The live activity index uses the last ten seconds of bank responses.
+Healthy idle time, successful browsing and a single rejection have a 0.01 floor.

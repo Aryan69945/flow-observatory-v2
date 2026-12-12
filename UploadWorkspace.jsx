@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
-import { Radar, UploadCloud, Database, History } from "lucide-react";
+import { Radar, UploadCloud, Database, History, LayoutDashboard, Landmark, Waypoints } from "lucide-react";
 import {
   ResponsiveContainer,
   LineChart,
@@ -59,20 +59,13 @@ function Table({ columns, rows }) {
   );
 }
 function Inspection({ doc, onReload }) {
-  const [cfg, set] = useState(doc.config),
-    [error, err] = useState(""),
+  const [error, err] = useState(""),
     [job, setJob] = useState(null),
     [kind, view] = useState("flows"),
     [offset, page] = useState(0),
     [rows, results] = useState([]),
     [busy, wait] = useState(false);
   const api = base + "/" + doc.id;
-  const fields = [
-    ...(cfg.profile === profiles[0] ? flow : minutes),
-    "Completed minute",
-    "Capture session",
-  ];
-  const dirty = JSON.stringify(cfg) !== JSON.stringify(doc.config);
   async function action(fn) {
     wait(true);
     err("");
@@ -176,115 +169,8 @@ function Inspection({ doc, onReload }) {
         </details>
       </section>
       <section>
-        <h2>Feature contract</h2>
-        <div className="controls">
-          <label>
-            Profile{" "}
-            <select
-              value={cfg.profile}
-              onChange={(e) =>
-                set({
-                  ...cfg,
-                  profile: e.target.value,
-                  clock_mode: "minute_end",
-                  mapping: {},
-                  confirmed: false,
-                  coverage: false,
-                })
-              }
-            >
-              {profiles.map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Duration unit{" "}
-            <select
-              value={cfg.duration_unit}
-              onChange={(e) =>
-                set({ ...cfg, duration_unit: e.target.value, confirmed: false })
-              }
-            >
-              <option>us</option>
-              <option>ms</option>
-            </select>
-          </label>
-        </div>
-        {cfg.profile === profiles[0] && (
-          <label>
-            Timestamp meaning{" "}
-            <select
-              value={cfg.clock_mode || "minute_end"}
-              onChange={(e) =>
-                set({ ...cfg, clock_mode: e.target.value, coverage: false })
-              }
-            >
-              <option value="minute_end">Completed minute boundary</option>
-              <option value="flow_available">
-                Exact feature availability time (UTC)
-              </option>
-            </select>
-          </label>
-        )}
-        <div className="mapgrid">
-          {fields.map((f) => (
-            <label key={f}>
-              {f}
-              <select
-                value={cfg.mapping[f] || ""}
-                onChange={(e) => {
-                  const m = { ...cfg.mapping };
-                  if (e.target.value) m[f] = e.target.value;
-                  else delete m[f];
-                  set({ ...cfg, mapping: m, confirmed: false });
-                }}
-              >
-                <option value="">Unmapped</option>
-                {doc.columns.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-            </label>
-          ))}
-        </div>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={cfg.confirmed}
-            onChange={(e) => set({ ...cfg, confirmed: e.target.checked })}
-          />{" "}
-          I confirm CICFlowMeter-compatible units and definitions. Forward
-          follows the initiating direction. Bytes are directional transport
-          payload totals. Flow SYN and ACK indicate flags on the first packet
-          only. Minute signals are sums except arithmetic mean duration.
-        </label>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={cfg.coverage}
-            onChange={(e) => set({ ...cfg, coverage: e.target.checked })}
-          />{" "}
-          I confirm complete observation for each supplied minute and the
-          selected UTC timestamp meaning. Aggregate timestamps mark completed
-          minute ends. Separate capture sessions have distinct IDs or this file
-          contains one continuous session.
-        </label>
-        <button
-          disabled={busy}
-          onClick={() =>
-            action(async () => {
-              const r = await axios.put(api + "/profile", cfg);
-              set(r.data.config);
-              await onReload();
-            })
-          }
-        >
-          Validate and save mapping
-        </button>
-      </section>
-      <section>
         <h2>Analysis</h2>
+        {!doc.config.confirmed && <p role="status">Automatic setup is incomplete. Upload a file with the standard project columns and units to run analysis.</p>}
         {doc.quality && (
           <>
             <p>
@@ -307,7 +193,7 @@ function Inspection({ doc, onReload }) {
           <p key={k}>
             <b>
               {k === "forecasting"
-                ? "Five-minute risk"
+                ? "Attack risk forecast"
                 : "Current flow classification"}
             </b>{" "}
             ·{" "}
@@ -325,7 +211,6 @@ function Inspection({ doc, onReload }) {
             <button
               key={k}
               disabled={
-                dirty ||
                 busy ||
                 job?.state === "running" ||
                 m.some((x) => doc.compatibility[x].length)
@@ -440,7 +325,7 @@ function Inspection({ doc, onReload }) {
                       <YAxis domain={[0, 1]} />
                       <Tooltip />
                       <Line
-                        name="Five-minute risk"
+                        name="Saved attack risk"
                         dataKey="risk"
                         stroke="#59dfc3"
                         dot={false}
@@ -470,7 +355,7 @@ function Inspection({ doc, onReload }) {
               <p>
                 {kind === "flows"
                   ? "Detector confidence is uncalibrated. The detector recognises BENIGN, DoS GoldenEye, DoS Hulk, DoS Slowhttptest, DoS slowloris, FTP-Patator, SSH-Patator and Heartbleed."
-                  : "Uncalibrated risk at issue time + five minutes. Target coverage describes available traffic observations. Friday benchmark performance limits early-warning claims."}
+                  : "Scores are uncalibrated. Each saved row lists its issue time, original forecast target and observed coverage. Friday benchmark performance limits early-warning claims."}
               </p>
               {rows.length ? (
                 <Table
@@ -500,7 +385,7 @@ function Inspection({ doc, onReload }) {
   );
 }
 export default function Workspace() {
-  const [tab, go] = useState("Upload dataset"),
+  const [tab, go] = useState("Overview"),
     [list, library] = useState([]),
     [doc, select] = useState(null),
     [error, err] = useState(""),
@@ -535,7 +420,26 @@ export default function Workspace() {
   const [playbackId, setPlaybackId] = useState("");
   async function show(id) {
     setPlaybackId(id);
-    select((await axios.get(base + "/" + id)).data);
+    const url = base + "/" + id;
+    const dataset = (await axios.get(url)).data;
+    const config = dataset.config;
+    const required = config.profile === profiles[0] ? flow : minutes;
+    const hasClock = Boolean(config.mapping["Completed minute"]);
+    const exactProfile = required.every(field => config.mapping[field] === field);
+    const ambiguous = [["minute", "Completed minute"], ["session", "Capture session"]]
+      .some(names => names.every(name => dataset.columns.includes(name)));
+    if (!dataset.quality && !config.confirmed && exactProfile && !ambiguous &&
+        (config.profile === profiles[0] || hasClock)) {
+      try {
+        const validated = await axios.put(url + "/profile", {
+          ...config, confirmed: true, coverage: hasClock,
+        });
+        Object.assign(dataset, validated.data);
+      } catch (e) {
+        err("Automatic mapping could not be validated. " + String(e.response?.data?.detail || e.message));
+      }
+    }
+    select(dataset);
     go("Inspect dataset");
   }
   async function act(fn) {
@@ -571,13 +475,15 @@ export default function Workspace() {
         <small>WORKSPACE</small>
         <nav>
           {[
+            ["Overview", LayoutDashboard],
             ["Upload dataset", UploadCloud],
             ["Datasets", Database],
-            ["Live simulation", History],
+            ["Custom Data Simulation", History],
             ["Banking API", Database],
           ].map(([k, Icon]) => (
             <button
               key={k}
+              aria-current={tab === k ? "page" : undefined}
               className={tab === k ? "active" : ""}
               onClick={() => {
                 go(k);
@@ -593,6 +499,32 @@ export default function Workspace() {
       </aside>
       <main>
         {error && <section role="alert">{error}</section>}
+        {tab === "Overview" && (
+          <article className="project-intro" aria-labelledby="intro-title">
+            <header className="intro-hero">
+              <div className="intro-copy">
+                <h1 id="intro-title">Flow Observatory</h1>
+                <p className="intro-lead">What can traffic tell us about an attack, and how early can we see it coming?</p>
+                <p>Explore that question by replaying recorded network traffic and watching a local bank respond to live requests.</p>
+              </div>
+              <div className="intro-scope" aria-hidden="true" />
+            </header>
+            <div className="intro-chapters">
+              <section>
+                <Waypoints aria-hidden="true" size={24} />
+                <h2>Learning from recorded traffic</h2>
+                <p>A network flow records how long two endpoints communicated and how many packets and bytes travelled each way.</p>
+                <p>In <strong>Custom Data Simulation</strong>, replay a recording minute by minute. Models trained on CICIDS2017 flag individual flows and use ten completed minutes of traffic to forecast attack activity.</p>
+              </section>
+              <section>
+                <Landmark aria-hidden="true" size={24} />
+                <h2>Watching the demo bank</h2>
+                <p>A balance check and a rejected sign-in both appear in the live request history. Successful requests can keep even a busy session at its baseline.</p>
+                <p>In <strong>Banking API</strong>, watch the activity index rise as sign-in, registration or quota rejections repeat within ten seconds.</p>
+              </section>
+            </div>
+          </article>
+        )}
         {tab === "Upload dataset" && (
           <>
             <header>Network traffic analysis</header>
@@ -630,8 +562,8 @@ export default function Workspace() {
               )}
             </section>
             <p>
-              Inspect the schema, confirm the exporter conventions and run the
-              compatible models.
+              Project-format files are mapped automatically using microsecond durations
+              and completed UTC minutes.
             </p>
           </>
         )}
@@ -669,9 +601,9 @@ export default function Workspace() {
           </>
         )}
         {tab === "Inspect dataset" && doc && (
-          <><button onClick={()=>go("Live simulation")}>Open live simulation for this dataset</button><Inspection key={doc.id} doc={doc} onReload={() => show(doc.id)} /></>
+          <><button onClick={()=>go("Custom Data Simulation")}>Open Custom Data Simulation for this dataset</button><Inspection key={doc.id} doc={doc} onReload={() => show(doc.id)} /></>
         )}
-        {tab === "Live simulation" && (
+        {tab === "Custom Data Simulation" && (
           <UploadPlayback
             list={list}
             selected={playbackId}

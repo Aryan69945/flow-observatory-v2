@@ -1,11 +1,11 @@
 import React, {useEffect, useState} from 'react'
 import SiteRisk, {appendRisk} from './SiteRisk.jsx'
-import {websiteRisk} from './websiteRisk.js'
+import {activityRisk} from './websiteRisk.js'
 
 function RequestHistory({actors, connected}) {
   const rows = Object.entries(actors ?? {})
-    .flatMap(([actor, events]) => events.map(({id, ended, method, route, status}) =>
-      ({id, ended, method, route, status, actor})))
+    .flatMap(([actor, events]) => events.map(({id, ended, method, route}) =>
+      ({id, ended, method, route, actor})))
     .sort((a, b) => b.ended - a.ended || b.id - a.id)
     .slice(0, 20)
 
@@ -14,12 +14,11 @@ function RequestHistory({actors, connected}) {
     {!connected && <p>Waiting for the live request feed.</p>}
     {connected && !rows.length && <p>Waiting for the first bank API request.</p>}
     {rows.length > 0 && <div className="scroll"><table aria-label="Latest bank API requests">
-      <thead><tr><th>Time</th><th>Request</th><th>Actor</th><th>HTTP status</th></tr></thead>
+      <thead><tr><th>Time</th><th>Request</th><th>Actor</th></tr></thead>
       <tbody>{rows.map(row => <tr key={row.id}>
         <td>{new Date(row.ended * 1000).toLocaleTimeString()}</td>
         <td><code>{row.method} {row.route}</code></td>
         <td>{row.actor === 'anonymous-local' ? 'Anonymous' : row.actor}</td>
-        <td>{row.status}</td>
       </tr>)}</tbody>
     </table></div>}
   </section>
@@ -28,7 +27,7 @@ function RequestHistory({actors, connected}) {
 export default function Banking() {
   const [data, setData] = useState(null)
   const [status, setStatus] = useState('Connecting')
-  const [points, setPoints] = useState([])
+  const [activityPoints, setActivityPoints] = useState([])
 
   useEffect(() => {
     let ws, timer, closed = false
@@ -39,8 +38,8 @@ export default function Banking() {
         const snapshot = JSON.parse(event.data)
         setStatus('Connected')
         setData(snapshot)
-        const point = websiteRisk(snapshot, Math.floor(Date.now() / 1000))
-        setPoints(previous => appendRisk(previous, point))
+        const activityPoint = activityRisk(snapshot, Date.now() / 1000)
+        setActivityPoints(previous => appendRisk(previous, activityPoint))
       }
       ws.onclose = () => {
         if (closed) return
@@ -58,7 +57,7 @@ export default function Banking() {
       {data?.error && <p role="alert">{data.error}</p>}
       <a href="http://127.0.0.1:8011" target="_blank" rel="noreferrer">Open demo bank ↗</a>
     </section>
-    <SiteRisk points={points} connected={status === 'Connected'}/>
+    <SiteRisk points={activityPoints} connected={status === 'Connected'}/>
     <RequestHistory actors={data?.actors} connected={status === 'Connected' && !data?.error}/>
   </>
 }

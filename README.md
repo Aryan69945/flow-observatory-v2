@@ -1,15 +1,15 @@
-# Flow Observatory v2
+# Flow Observatory v3
 
-Start with the [project overview](Flow-Observatory-Overview.txt) and the [live banking scenario commands](Banking-Scenario-Commands.txt).
+Read the [project guide and handoff](Flow-Observatory-v3-Handoff.md) for the architecture, walkthroughs and evaluation results. The [v2 tag](https://github.com/Aryan69945/flow-observatory-v2/tree/v2) preserves the previous version.
 
-Flow Observatory is a local security analytics dashboard with two demonstration sources. The network workspace classifies completed CICIDS2017 flows and forecasts attack-positive traffic five minutes ahead. The banking workspace monitors a standalone website, tracks account activity, and forecasts risk for the next REST request.
+Flow Observatory opens with an introduction to recorded network traffic and live banking activity. Use **Custom Data Simulation** to replay a compatible CSV or Parquet analysis, or **Banking API** to observe requests to the local Juniper Bank.
 
-## What you can demonstrate
+| View | What it shows |
+| --- | --- |
+| Custom Data Simulation | Completed and classified flows per minute with scores from the saved analysis. The +1 minute label is a replay display setting. The saved forecast targets five minutes ahead. |
+| Banking API | A live activity index computed from recent repeated sign-in, registration-preview or quota rejections, with the latest requests listed by time, route and actor. Healthy idle periods show 0.01. |
 
-| Workspace | Input | Output |
-| --- | --- | --- |
-| Network replay and file analysis | CICIDS2017 labelled flow exports, uploaded compatible flows | Chronological replay, flow classification, forecasts and model evaluation |
-| Juniper Bank | Browser, Postman or bounded local simulator requests | JWT login, admin and holder roles, transaction ledger, per-account forecasts and a live website-risk chart |
+The live index describes observed API activity. The trained forecasts are separate experiments. See the [demo commands](Five-Bank-Scenarios.txt) and [banking model guide](BANKING_DEMO.md).
 
 ## Run locally
 
@@ -40,7 +40,7 @@ The bank generates its admin password and JWT signing key locally. The [banking 
 - **Frontend** — React, Vite and Recharts. The dashboard receives replay and banking updates over WebSockets.
 - **Network backend** — FastAPI, DuckDB, Pandas, scikit-learn, XGBoost, PyTorch and Scapy. The main entry point is backend.py. Data preparation, training and chronological validation live in prepare.py, train.py and validate.py.
 - **Banking service** — banking/app.py serves the bank UI and APIs with JWT authentication, SQLAlchemy and SQLite. banking/monitor.py independently reads redacted telemetry. banking/model.py contains the encoder and forecasting heads.
-- **Validation** — The network benchmark preserves its chronological splits. The banking experiment uses separate simulator runs and accounts for training, validation and testing. The analyst shows uncalibrated scores. On the reported banking test, the next-request classifier detected 64 of 79 positives and warned before 0 of 12 first violations. The graph shows the strongest current website risk signal. The percentage below it estimates repeated login or quota rejections in the next minute.
+- **Validation** — The network benchmark preserves its chronological splits. The banking experiment uses separate simulator runs and accounts for training, validation and testing. The analyst shows uncalibrated scores. On the reported banking test, the next-request classifier detected 64 of 79 positives and warned before 0 of 12 first violations. The current dashboard uses the ten-second activity index described above.
 
 ## Checks and further reading
 

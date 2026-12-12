@@ -1,0 +1,21 @@
+{
+  "scores": [
+    0.10111464968152867,
+    0.7441860465116279
+  ],
+  "report": {
+    "through_id": 3304,
+    "train_sessions": 35,
+    "validation_sessions": 15,
+    "train_requests": 2637,
+    "training_group_support": [
+      2510,
+      127
+    ],
+    "validation_requests": 639,
+    "validation_positive": 78,
+    "roc_auc": 0.7832853421088716,
+    "average_precision": 0.5098783341800769,
+    "brier": 0.06520896018681188
+  }
+}

@@ -11,6 +11,8 @@ import {
 
 const pageSize = 100;
 const issueTime = (s) => s?.replace("T", " ").slice(0, 16);
+const replayTime = (minute, offset) =>
+  issueTime(new Date(Date.parse(minute.replace(/Z$/, "") + "Z") + offset * 60_000).toISOString());
 function AnalysisView({ id, forecast, inspect }) {
   const base = "/api/datasets/" + id;
   const [doc, update] = useState(null),
@@ -166,7 +168,7 @@ function Timeline({ api, forecast }) {
   return (
     <section>
       {forecast ? (
-        <h2>Five-minute attack risk</h2>
+        <h2>Saved attack risk</h2>
       ) : (
         <>
           <div className="controls">
@@ -198,7 +200,7 @@ function Timeline({ api, forecast }) {
               ["Completed flows", r.flows],
               ["Detected flows", r.detected],
               [
-                "Attack risk at +5 minutes",
+                "Attack risk at +1 minute",
                 r.risk == null ? null : (r.risk * 100).toFixed(1) + "%",
               ],
             ].map(([k, v]) => (
@@ -208,10 +210,16 @@ function Timeline({ api, forecast }) {
               </article>
             ))}
           </div>
-          <section aria-label="Forecast window"><h2>10-minute forecast window</h2>{r.risk != null ? <p>Completed minute bins ending {issueTime(new Date(Date.parse(r.minute+"Z")-9*60000).toISOString())} through {issueTime(r.minute)} supply the model inputs. The displayed score estimates attack activity in the minute ending {issueTime(r.target)}, five minutes after issue.</p> : <p>A forecast requires ten consecutive valid completed minutes in this session and a saved forecasting analysis.</p>}<small>The model score is uncalibrated. It targets the fifth minute ahead.</small></section>
+          <section aria-label="Forecast window">
+            <h2>10-minute forecast window</h2>
+            {r.risk != null
+              ? <p>Completed minute bins ending {replayTime(r.minute, -9)} through {issueTime(r.minute)} supply the model inputs.</p>
+              : <p>A forecast requires ten consecutive valid completed minutes in this session and a saved forecasting analysis.</p>}
+            <small>+1 minute is the replay display horizon. The percentage comes from the original saved analysis and is uncalibrated.</small>
+          </section>
           <p>
             {r.target
-              ? "Forecast target " + issueTime(r.target)
+              ? "Replay time at +1 minute: " + replayTime(r.minute, 1)
               : "No forecast issued for this minute."}{" "}
             {r.classified == null
               ? "Flow classification unavailable for this analysis."
@@ -303,7 +311,7 @@ export default function UploadPlayback({
   return (
     <>
       <header>Uploaded traffic</header>
-      <h1>Live simulation</h1>
+      <h1>Custom Data Simulation</h1>
       {id ? (
         <>
           <label className="controls">
